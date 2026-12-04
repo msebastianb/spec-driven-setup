@@ -1,12 +1,21 @@
 ---
 name: spec-driven-setup
 description: Use when picking or installing a spec-driven dev framework.
+metadata:
+  author: msebastianb
+  tags: [spec-driven, sdd, framework-selection, setup, greenfield]
 ---
 
 # Spec-Driven Setup
 
 Pick and install the spec-driven development (SDD) framework that fits **this** project, then hand the
 work to that framework. Two entry modes, one decision, one verified install.
+
+## Purpose
+
+Give an agent one reliable procedure for choosing and installing an SDD framework: gather facts,
+shortlist from a researched catalogue, gate on approval, install, verify, record the decision. It
+decides and installs one framework; it does not re-implement that framework or write specs for you.
 
 **When this fires:** "spec driven", "spec-driven development", "SDD framework", "which spec framework",
 "Spec Kit", "OpenSpec", "BMAD", "Agent OS", "write specs before code", "set up specs for this repo".
@@ -16,6 +25,15 @@ facts about the repo; a **small model** reads its JSON digest and picks the fram
 with no source yet** skips the scan and goes through the interview (`references/interview.md`) first.
 Never read source files into a prompt — send the digest (a few KB). Pin the smallest model the runtime
 offers for the decision; see "Model budget".
+
+## Prerequisites
+
+- A project directory: an existing codebase, or an empty/near-empty one for greenfield.
+- `python3` (standard library only) to run the scan. No API key is needed for the scan.
+- The framework you end up choosing brings its own prerequisites: Spec Kit needs Python 3.11+ and
+  `uv`; OpenSpec and BMAD need Node/npx; Kiro is a desktop IDE with a subscription; Agent OS is
+  shell-based.
+- A small model in the runtime for the decision is recommended but optional (see "Model budget").
 
 ## Stage 0 — Facts first
 
@@ -52,7 +70,7 @@ candidate or command the model invents that the catalogue does not list.
 Score the candidates against these axes, in this order — the first two usually decide it:
 
 1. **Does it exist yet?** Greenfield wants a framework that starts from intent (BMAD, Spec Kit); an
-existing codebase wants one that does not demand a rewrite of the process (OpenSpec, Agent OS).
+   existing codebase wants one that does not demand a rewrite of the process (OpenSpec, Agent OS).
 2. **Which coding agent does the team actually use?** Check the integration list against the runtime in
    front of you. A framework with no integration for that agent is not a candidate, however popular.
 3. **Process weight vs team size.** Solo or two people: light (OpenSpec, Spec Kit). A team with PM/QA
@@ -130,9 +148,40 @@ alternative — never silently swap the recommendation, and never `sudo` anythin
 - The recommendation is about fit, not popularity. Stars are in the catalogue as a maturity signal, not
   as an argument.
 
+## Limitations
+
+- The catalogue is a point-in-time snapshot (verified 2026-12-03). Re-verify star counts and install
+  commands against each project's own repository before quoting them.
+- The scan is static and language-agnostic: it counts files and lines, it does not read source contents
+  or judge code quality.
+- It picks and installs **one** framework and records the decision; it does not write specs, plans or
+  tasks for you — the installed framework does that.
+- The small-model decision is only as good as the digest plus the catalogue; the Stage 1 rules are the
+  fallback, not a second opinion.
+- It cannot install a framework whose runtime prerequisite is absent (no Python, no Node) without first
+  installing that prerequisite.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| :--- | :--- | :--- |
+| `python3: command not found` | No Python on `PATH` | Install Python 3, or gather the facts by hand from the Stage 0 list |
+| Scan reports mode B on a repo that has code | Files exceed `--max-files`, or live in a skipped dir (`node_modules`, `vendor`, …) | Raise `--max-files`; check the `SKIP_DIRS` set in the script |
+| An SDD artifact is already present | A framework is already installed | Continue with it; never stack a second framework |
+| Install command fails (no `uv`, no Node) | Missing runtime prerequisite | Install the prerequisite, or fall back to the alternative in the catalogue |
+| No small model available | Runtime cannot pin one | Apply the Stage 1 rules yourself; use a model only to phrase the recommendation |
+| `git status` is dirty before install | Uncommitted work in the tree | Ask about stashing; the install diff must stay reviewable |
+
+## Available Scripts
+
+| Script | Purpose | How to run |
+| :--- | :--- | :--- |
+| `scripts/scan-project.py` | Deterministic project scan: mode A/B, languages and LOC, docs, manifests, tests, CI, SDD artifacts, git state. Standard library only, no network. | `python3 scripts/scan-project.py --root . --json`. In a runtime that exposes a script runner, call `run_script('scan-project.py')` instead. |
+
 ## Files
 
-- `references/frameworks.md` — the researched catalogue (facts, install commands, fit, caveats, sources).
-- `references/interview.md` — the greenfield question set and how answers map to a choice.
-- `scripts/scan-project.py` — deterministic project scan, JSON out, standard library only.
-- `templates/adr.md` — the decision record.
+| File | What it is |
+| :--- | :--- |
+| `references/frameworks.md` | The researched catalogue: facts, install commands, fit, caveats, sources. |
+| `references/interview.md` | The greenfield question set and how answers map to a choice. |
+| `templates/adr.md` | The decision record template. |

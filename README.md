@@ -52,6 +52,15 @@ Any agent runtime that reads `SKILL.md` skills can use it the same way.
 - The framework you end up choosing brings its own prerequisites (Spec Kit needs Python 3.11+ and
   `uv`; OpenSpec and BMAD need Node).
 
+## Quality
+
+Scored **A (100/100)** by the keyless quality check of
+[SkillEvaluator](https://github.com/msebastianb/SkillEvaluator):
+
+```bash
+skillevaluator quality-check .
+```
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
