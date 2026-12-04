@@ -6,10 +6,10 @@ one decision, installs it, verifies it, and gets out of the way.
 
 ## What it does
 
-- **Scans the project deterministically.** `scripts/scan-project.py` (Python standard library only, no
-  network, no model) reports the stack, size, docs, tests, CI, existing SDD artifacts and agent
-  instruction files, and decides whether the repo is an **existing codebase** (mode A) or
-  **greenfield** (mode B).
+- **Facts first, then a small model decides.** `scripts/scan-project.py` (Python standard library only,
+  no network) reports the stack, size, docs, tests, CI, existing SDD artifacts and agent instruction
+  files, and classifies the repo as an **existing codebase** (mode A) or **greenfield** (mode B). A
+  **small model** then reads that digest — never your source files — and picks the framework.
 - **Shortlists from a researched catalogue.** `references/frameworks.md` carries the four frameworks
   mainstream coding agents support today — GitHub Spec Kit, OpenSpec, BMAD-METHOD, Agent OS — with
   licence, install command, what each writes into the repo, best fit and caveats.
@@ -21,7 +21,8 @@ one decision, installs it, verifies it, and gets out of the way.
 - **Records the decision.** Writes an ADR from `templates/adr.md` and adds one README line, then hands
   over the framework's first real command.
 
-Greenfield projects (mode B) go through a six-question interview first (`references/interview.md`).
+**New projects with no source yet** (mode B) skip the scan and go through a six-question interview first
+(`references/interview.md`).
 
 ## Layout
 

@@ -11,9 +11,11 @@ work to that framework. Two entry modes, one decision, one verified install.
 **When this fires:** "spec driven", "spec-driven development", "SDD framework", "which spec framework",
 "Spec Kit", "OpenSpec", "BMAD", "Agent OS", "write specs before code", "set up specs for this repo".
 
-**Cheap by design.** The scan is a deterministic script (`scripts/scan-project.py`). Only the
-classification step may use a model, and it must be the **cheapest tier available** — see
-"Model budget" below. Never read source files into a prompt; send the script's JSON digest.
+**Two entry paths, one decision.** A deterministic script (`scripts/scan-project.py`) gathers the
+facts about the repo; a **small model** reads its JSON digest and picks the framework. A **new project
+with no source yet** skips the scan and goes through the interview (`references/interview.md`) first.
+Never read source files into a prompt — send the digest (a few KB). Pin the smallest model the runtime
+offers for the decision; see "Model budget".
 
 ## Stage 0 — Facts first
 
@@ -30,7 +32,7 @@ frameworks, CI config, monorepo layout, existing SDD artifacts (`.specify/`, `op
 
 - **Mode A — the project exists**, when any of: a manifest, ≥200 lines of code, ≥3 commits, ≥150 lines
   of docs, or an agent instruction file. A documentation-only repo with history counts as existing.
-- **Mode B — greenfield**, when none of those hold (empty or near-empty).
+- **Mode B — greenfield (no source yet)**, when none of those hold (empty or near-empty).
 
 Mode A goes straight to Stage 1. Mode B runs the interview in `references/interview.md` first.
 
@@ -41,6 +43,11 @@ version if visible, and offer to continue with it. Never install a second framew
 
 Read `references/frameworks.md` (catalogue with licence, install command, what each one writes into
 the repo, best fit, caveats; verified 2026-12-03). Do **not** invent frameworks or commands.
+
+**Let a small model decide.** Hand it the scan digest (or the interview answers) and the catalogue, and
+ask for the shortlist table, one recommendation and one fallback, each with a one-line reason. The axes
+below are the rubric it must apply — and the fallback if no small model is available. Drop any
+candidate or command the model invents that the catalogue does not list.
 
 Score the candidates against these axes, in this order — the first two usually decide it:
 
@@ -99,13 +106,16 @@ alternative — never silently swap the recommendation, and never `sudo` anythin
 
 ## Model budget
 
-- Default: **no model at all** for the scan. `scripts/scan-project.py` is deterministic and free.
-- If a model must classify or summarize: pin the **cheapest tier the runtime offers** (a `*-mini`,
-  `*-flash`, `*-haiku` class model) and pass it only the JSON digest (it is a few KB). On runtimes where
-  the child inherits the parent model and cannot be pinned, do the classification with the rules in
-  Stage 1 and use the model only to phrase the recommendation.
-- Hard limit: the digest, never file contents; no more than one model call for the scan and one for the
-  recommendation.
+- **The decision uses a small model, by default.** The scan is deterministic and free
+  (`scripts/scan-project.py`); the model only classifies — it reads the JSON digest (a few KB) and the
+  catalogue, never source files. In mode B the interview answers replace the digest.
+- Pin the **cheapest tier the runtime offers** (a `*-mini`, `*-flash`, `*-haiku` class model). In
+  Hermes, pin it for the subagent via `delegation.provider` / `delegation.model`; a child otherwise
+  inherits the parent model.
+- Hard limit: the digest, never file contents; no more than one model call for the decision and one to
+  phrase the recommendation.
+- **Fallback when no small model is available:** apply the Stage 1 rules yourself and use the model
+  only to phrase the recommendation — never skip the decision.
 
 ## Guardrails
 
