@@ -1,5 +1,7 @@
 # spec-driven-setup
 
+[![SkillEvaluator](https://img.shields.io/badge/SkillEvaluator-A_100%2F100-brightgreen)](https://github.com/msebastianb/SkillEvaluator)
+
 A skill that picks and installs the **spec-driven development (SDD)** framework that fits a given
 project — then hands the workflow to that framework. It does not re-implement any framework; it makes
 one decision, installs it, verifies it, and gets out of the way.
